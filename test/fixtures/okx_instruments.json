@@ -1,0 +1,14 @@
+{
+  "code": "0",
+  "msg": "",
+  "data": [
+    {"instType": "SPOT", "instId": "BTC-USDT", "baseCcy": "BTC", "quoteCcy": "USDT", "state": "live",
+     "lotSz": "0.00000001", "minSz": "0.00001", "tickSz": "0.1", "maxLmtSz": "9999999999", "maxMktSz": "1000000"},
+    {"instType": "SPOT", "instId": "ETH-EUR", "baseCcy": "ETH", "quoteCcy": "EUR", "state": "suspend",
+     "lotSz": "0.000001", "minSz": "0.0001", "tickSz": "0.01", "maxLmtSz": "1000000", "maxMktSz": "1000000"},
+    {"instType": "SPOT", "instId": "XYZ-USDT", "baseCcy": "XYZ", "quoteCcy": "USDT", "state": "live",
+     "lotSz": "1", "minSz": "10", "tickSz": "0.05", "maxLmtSz": "1000000", "maxMktSz": "1000000"},
+    {"instType": "SPOT", "instId": "BROKEN", "baseCcy": "", "quoteCcy": "", "state": "live",
+     "lotSz": "1", "minSz": "1", "tickSz": "1", "maxLmtSz": "1", "maxMktSz": "1"}
+  ]
+}
