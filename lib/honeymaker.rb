@@ -38,6 +38,7 @@ require_relative "honeymaker/exchanges/kucoin"
 require_relative "honeymaker/exchanges/hyperliquid"
 require_relative "honeymaker/exchanges/bingx"
 require_relative "honeymaker/exchanges/bitrue"
+require_relative "honeymaker/exchanges/okx"
 
 if Honeymaker::Native.enabled?("kraken")
   Honeymaker::Native.load! # fail at boot, not at the first order
@@ -60,7 +61,8 @@ module Honeymaker
     "kucoin" => Exchanges::Kucoin,
     "hyperliquid" => Exchanges::Hyperliquid,
     "bingx" => Exchanges::BingX,
-    "bitrue" => Exchanges::Bitrue
+    "bitrue" => Exchanges::Bitrue,
+    "okx" => Exchanges::Okx
   }.freeze
 
   CLIENTS = {
