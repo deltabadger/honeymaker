@@ -16,7 +16,7 @@ class Honeymaker::Exchanges::OkxTest < Minitest::Test
     result = @exchange.get_tickers_info
 
     assert result.success?
-    assert_equal %w[BTC-USDT ETH-EUR XYZ-USDT], result.data.map { |t| t[:ticker] }
+    assert_equal %w[BTC-USDT ETH-EUR XYZ-USDT TEN-USDT], result.data.map { |t| t[:ticker] }
 
     btc = result.data.first
     assert_equal "BTC", btc[:base]
@@ -43,6 +43,20 @@ class Honeymaker::Exchanges::OkxTest < Minitest::Test
     xyz = @exchange.get_tickers_info.data.find { |t| t[:ticker] == "XYZ-USDT" }
     refute xyz[:trading_enabled]
     assert_equal 0, xyz[:base_decimals]
+
+    # A lot of 10 is a power of ten, but zero decimal places would still allow 11.
+    ten = @exchange.get_tickers_info.data.find { |t| t[:ticker] == "TEN-USDT" }
+    refute ten[:trading_enabled]
+  end
+
+  def test_trailing_zeros_still_read_as_a_decimal_step
+    stub_connection({ "code" => "0", "data" => [{ "instId" => "A-B", "baseCcy" => "A", "quoteCcy" => "B", "state" => "live",
+                                                  "lotSz" => "0.0100", "tickSz" => "1.0", "minSz" => "1" }] })
+
+    a = @exchange.get_tickers_info.data.first
+    assert a[:trading_enabled]
+    assert_equal 2, a[:base_decimals]
+    assert_equal 0, a[:price_decimals]
   end
 
   def test_get_bid_ask_parses_response

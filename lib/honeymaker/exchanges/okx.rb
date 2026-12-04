@@ -4,8 +4,6 @@ module Honeymaker
   module Exchanges
     class Okx < Exchange
       BASE_URL = "https://openapi.okx.com"
-      # Decimal places can only express a step that is a power of ten; a pair stepping by e.g. 0.05 is listed, not tradable.
-      POWER_OF_TEN = /\A(?:0\.0*1|10*)(?:\.0*)?\z/
 
       def get_tickers_info
         with_rescue do
@@ -31,8 +29,7 @@ module Honeymaker
               quote_decimals: Utils.decimals(product["tickSz"]),
               price_decimals: Utils.decimals(product["tickSz"]),
               available: true,
-              trading_enabled: product["state"] == "live" &&
-                POWER_OF_TEN.match?(product["lotSz"].to_s) && POWER_OF_TEN.match?(product["tickSz"].to_s)
+              trading_enabled: product["state"] == "live" && decimal_step?(product["lotSz"]) && decimal_step?(product["tickSz"])
             }
           end
         end
@@ -53,6 +50,14 @@ module Honeymaker
       end
 
       private
+
+      # Decimal places express only a step of 10^-n (n >= 0): a pair stepping by 0.05 or 10 is listed, not tradable.
+      def decimal_step?(step)
+        step = BigDecimal(step.to_s)
+        step.positive? && step == BigDecimal("1e-#{Utils.decimals(step.to_s("F"))}")
+      rescue ArgumentError, TypeError
+        false
+      end
 
       def connection
         @connection ||= build_connection(BASE_URL, content_type_match: //)
