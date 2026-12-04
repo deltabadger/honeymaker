@@ -9,6 +9,8 @@
     {"instType": "SPOT", "instId": "XYZ-USDT", "baseCcy": "XYZ", "quoteCcy": "USDT", "state": "live",
      "lotSz": "1", "minSz": "10", "tickSz": "0.05", "maxLmtSz": "1000000", "maxMktSz": "1000000"},
     {"instType": "SPOT", "instId": "BROKEN", "baseCcy": "", "quoteCcy": "", "state": "live",
-     "lotSz": "1", "minSz": "1", "tickSz": "1", "maxLmtSz": "1", "maxMktSz": "1"}
+     "lotSz": "1", "minSz": "1", "tickSz": "1", "maxLmtSz": "1", "maxMktSz": "1"},
+    {"instType": "SPOT", "instId": "TEN-USDT", "baseCcy": "TEN", "quoteCcy": "USDT", "state": "live",
+     "lotSz": "10", "minSz": "10", "tickSz": "0.0010", "maxLmtSz": "1000000", "maxMktSz": "1000000"}
   ]
 }
