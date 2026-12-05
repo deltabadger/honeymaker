@@ -69,6 +69,37 @@ class Honeymaker::Exchanges::OkxTest < Minitest::Test
     assert_equal BigDecimal("67125.6"), result.data[:ask]
   end
 
+  def test_an_error_envelope_fails_instead_of_reading_as_an_empty_catalogue
+    stub_connection({ "code" => "50011", "msg" => "Too Many Requests", "data" => [] })
+
+    result = @exchange.get_tickers_info
+    assert result.failure?
+    assert_equal ["OKX API error 50011: Too Many Requests"], result.errors
+
+    assert_equal ["OKX API error 50011: Too Many Requests"], @exchange.get_bid_ask("BTC-USDT").errors
+  end
+
+  def test_an_unknown_instrument_has_no_bid_ask
+    stub_connection({ "code" => "0", "msg" => "", "data" => [] })
+
+    assert_equal ["OKX has no ticker for NOPE-USDT"], @exchange.get_bid_ask("NOPE-USDT").errors
+  end
+
+  def test_an_unreadable_step_disables_its_row_only
+    row = ->(id, lot) { { "instId" => id, "baseCcy" => id, "quoteCcy" => "USDT", "state" => "live", "lotSz" => lot, "tickSz" => "0.1", "minSz" => "1" } }
+    stub_connection({ "code" => "0", "data" => [row.("BLANK", ""), row.("DOT", "."), row.("NAN", "NaN"), row.("INF", "Infinity"), row.("EXP", "1e-8")] })
+
+    result = @exchange.get_tickers_info
+    assert result.success?
+    by = result.data.to_h { |t| [t[:ticker], t] }
+    %w[BLANK DOT NAN INF].each do |id|
+      assert_nil by[id][:base_decimals], id
+      refute by[id][:trading_enabled], id
+    end
+    assert by["EXP"][:trading_enabled]
+    assert_equal 8, by["EXP"][:base_decimals]
+  end
+
   private
 
   def stub_connection(body)
